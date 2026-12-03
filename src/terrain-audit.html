@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inspect the shared data behind nine elevation comparisons at Jezero Crater.">
+<title>Terrain evidence · Lycoris</title>
+<style>
+:root{color-scheme:dark;--ink:#f3e9dd;--muted:#bdb1a5;--faint:#938a82;--bg:#150f10;--panel:#22191a;--line:#443335;--rust:#f6a67c;--aqua:#b8dedc;--void:#fad0a0;font:16px/1.5 system-ui,sans-serif}
+*,*:before,*:after{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 78% -20%,#482726 0,transparent 49%),var(--bg)}
+a{color:var(--aqua);text-underline-offset:.18em}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffc58d;outline-offset:4px}
+.shell{width:min(1120px,calc(100% - 44px));margin:auto}.mast{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand,.tag,.eyebrow,.small,.coords,.metric-label{font:650 .74rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.075em;text-transform:uppercase}.brand{letter-spacing:.19em;color:var(--ink);text-decoration:none}
+.mark{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin-right:.8em;background:#ea916a;box-shadow:0 0 13px #eb8e6450}.mast .tag{color:var(--muted);text-align:right}
+.hero{padding:clamp(34px,7vw,86px) 0 25px}.eyebrow{color:var(--rust);margin:0 0 14px}h1{font:500 clamp(2.65rem,7vw,5.65rem)/.99 Georgia,serif;letter-spacing:-.055em;margin:0;max-width:14ch}
+.hero p:last-child{max-width:65ch;color:var(--muted);font-size:clamp(1rem,2vw,1.14rem);margin:20px 0 0}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:9px 0 26px}.metric{background:#24191a;padding:17px 21px}.metric-label{color:var(--muted);display:block}.metric b{display:block;margin:2px 0;color:var(--ink);font:500 clamp(1.45rem,4vw,2.2rem)/1.13 Georgia,serif}.metric span:last-child{font-size:.83rem;color:var(--muted)}
+.workbench{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:18px;align-items:start}.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,25px)}
+h2,h3{line-height:1.12;margin:0 0 9px}h2{font:500 1.85rem/1.05 Georgia,serif;letter-spacing:-.024em}h3{font-size:1rem}.sub{font-size:.92rem;color:var(--muted);margin:0 0 17px}.axes,.legend{font-size:.76rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:7px 16px}.axes{justify-content:space-between;margin:0 0 6px}.legend{margin-top:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cell{display:flex;flex-direction:column;min-width:0;min-height:90px;justify-content:space-between;text-align:left;color:var(--ink);border:1px solid #596761;background:#26302d;border-radius:9px;padding:10px;cursor:pointer}.cell.void{border:1px dashed #876d52;background:repeating-linear-gradient(135deg,#34251f,#34251f 6px,#3b2b23 6px,#3b2b23 7px);color:var(--void)}.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f7b58f;border-color:#f7b58f}.coords{color:inherit;font-size:.65rem;opacity:.86;letter-spacing:.045em}.cell .answer{font:500 clamp(.85rem,2.5vw,1.19rem)/1.16 Georgia,serif}.cell .flag{font-size:.68rem;letter-spacing:.02em}.swatch{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:4px;border:1px solid currentColor;border-radius:2px}.swatch.shared{color:var(--aqua);background:#34423e}.swatch.void{color:var(--void);border-style:dashed;background:#3b2b23}
+.detail .tag{color:var(--rust);margin:0 0 8px}.detail .big{font:500 2.8rem/1 Georgia,serif;color:var(--aqua);margin:17px 0 4px}.detail .big.missing{font-size:1.62rem;color:var(--void)}.detail dl{margin:18px 0 0}.detail dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.detail dt{font-size:.86rem;color:var(--muted)}dd{margin:0;font-size:.86rem;text-align:right}.warn{font-size:.81rem;margin:15px 0 0;color:var(--muted)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.lower p,.lower li{color:var(--muted);font-size:.92rem}.lower p:last-child,.lower ul:last-child{margin-bottom:0}.lower ol,.lower ul{padding-left:21px}.lower li{margin:5px 0}details{margin:12px 0;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:9px}th,td{text-align:left;padding:5px;border-bottom:1px solid var(--line)}.foot{border-top:1px solid var(--line);padding:17px 0 29px;font-size:.79rem;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:765px){.workbench,.lower{grid-template-columns:1fr}.shell{width:calc(100% - 28px)}.hero{padding-top:35px}.metric{padding:10px}.metric-label{font-size:.60rem;letter-spacing:.02em}.metric span:last-child{font-size:.72rem}.cell{padding:7px;min-height:75px}.coords{font-size:.6rem}.mast .tag{font-size:.6rem}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:border-color .15s ease,box-shadow .15s ease}}button:hover{filter:brightness(1.14)}
+</style></head>
+<body><div class="shell"><header class="mast"><a class="brand" href="https://lycoris.buildwithsatvik.workers.dev/#/data"><i class="mark" aria-hidden="true"></i>Lycoris</a><span class="tag">Data sources / Jezero audit</span></header>
+<main>
+<section class="hero"><p class="eyebrow">Mars 2020 · Elevation evidence</p><h1>Where the terrain maps can be compared</h1><p>In this audit, six of nine sampled windows had usable elevation data from both instruments. Three had no usable HiRISE values. Select a window to see exactly what was measured.</p></section>
+<section class="metrics" aria-label="Audit summary">
+<div class="metric"><span class="metric-label">Shared data</span><b>6 of 9</b><span>audited windows</span></div>
+<div class="metric"><span class="metric-label">No usable HiRISE</span><b>3 of 9</b><span>audited windows</span></div>
+<div class="metric"><span class="metric-label">Pooled difference</span><b>−2.31 m</b><span>CTX − HiRISE, 150 cells</span></div>
+</section>
+<div class="workbench">
+<section class="card" aria-labelledby="grid-title"><h2 id="grid-title">The nine windows</h2><p class="sub">Schematic, not geographic coverage. These windows sample three positions along each axis of the products’ metadata overlap. Everything between them is unsampled here.</p>
+<div class="axes" aria-hidden="true"><span>Higher Y ↑</span><span>X: 15% → 50% → 85%</span></div>
+<div class="grid" id="windows" role="group" aria-label="Choose an audited sample window"><button type="button" class="cell " data-id="x15_y85" aria-label="Window x15_y85, 25 shared cells, median −2.43 metres" aria-pressed="false"><span class="coords">X15 · Y85</span><span class="answer">−2.43 m</span><span class="flag">25 shared</span></button>
+<button type="button" class="cell void" data-id="x50_y85" aria-label="Window x50_y85, no shared data" aria-pressed="false"><span class="coords">X50 · Y85</span><span class="answer">No data</span><span class="flag">No HiRISE</span></button>
+<button type="button" class="cell void" data-id="x85_y85" aria-label="Window x85_y85, no shared data" aria-pressed="false"><span class="coords">X85 · Y85</span><span class="answer">No data</span><span class="flag">No HiRISE</span></button>
+<button type="button" class="cell " data-id="x15_y50" aria-label="Window x15_y50, 25 shared cells, median −5.01 metres" aria-pressed="false"><span class="coords">X15 · Y50</span><span class="answer">−5.01 m</span><span class="flag">25 shared</span></button>
+<button type="button" class="cell " data-id="x50_y50" aria-label="Window x50_y50, 25 shared cells, median −2.73 metres" aria-pressed="true"><span class="coords">X50 · Y50</span><span class="answer">−2.73 m</span><span class="flag">25 shared</span></button>
+<button type="button" class="cell " data-id="x85_y50" aria-label="Window x85_y50, 25 shared cells, median +2.42 metres" aria-pressed="false"><span class="coords">X85 · Y50</span><span class="answer">+2.42 m</span><span class="flag">25 shared</span></button>
+<button type="button" class="cell void" data-id="x15_y15" aria-label="Window x15_y15, no shared data" aria-pressed="false"><span class="coords">X15 · Y15</span><span class="answer">No data</span><span class="flag">No HiRISE</span></button>
+<button type="button" class="cell " data-id="x50_y15" aria-label="Window x50_y15, 25 shared cells, median −1.51 metres" aria-pressed="false"><span class="coords">X50 · Y15</span><span class="answer">−1.51 m</span><span class="flag">25 shared</span></button>
+<button type="button" class="cell " data-id="x85_y15" aria-label="Window x85_y15, 25 shared cells, median −3.15 metres" aria-pressed="false"><span class="coords">X85 · Y15</span><span class="answer">−3.15 m</span><span class="flag">25 shared</span></button></div>
+<div class="legend"><span><i class="swatch shared"></i> Shared data: signed median in metres</span><span><i class="swatch void"></i> No shared values: no median</span></div>
+</section>
+<section class="card detail" aria-labelledby="detail-title" id="details" aria-live="polite" aria-atomic="true">
+<p class="tag" id="patch-id">Window x50_y50</p><h2 id="detail-title">Comparable sample</h2><p class="big" id="patch-value">−2.73 m</p><p class="sub" id="patch-caption">Median elevation difference (CTX − HiRISE)</p>
+<dl><div><dt>Valid CTX cells</dt><dd id="ctx-count">25 / 25</dd></div><div><dt>Cells with both products</dt><dd id="shared-count">25 / 25</dd></div><div><dt>Nominal sample size</dt><dd>100 × 100 m</dd></div></dl>
+<p class="warn" id="patch-note">The sign shows which product gives a higher elevation in this comparison. It does not show which product is more accurate.</p>
+</section>
+</div>
+<div class="lower">
+<section class="card"><h2>How the comparison works</h2><ol><li><a href="https://doi.org/10.5066/P906QQT8">CTX elevation model</a>: 20 m grid spacing.</li><li><a href="https://doi.org/10.5066/P9REJ9JN">HiRISE elevation model</a>: 1 m grid spacing. The audit area-weighted these finer samples onto the CTX grid, requiring at least 99% valid support per shared cell.</li><li>Each reported value is CTX minus coarsened HiRISE, with no fitted shift. The pooled median uses all 150 shared cells, not the six patch medians.</li></ol><p>See the <a href="https://www.hou.usra.edu/meetings/lpsc2020/pdf/2020.pdf">USGS/JPL product methods</a> and the <a href="https://github.com/stoicsatvik/NASA/pull/110">sample design</a>.</p>
+<details><summary>View all nine samples as a table</summary><table><thead><tr><th scope="col">Window</th><th scope="col">Shared cells</th><th scope="col">Median (m)</th></tr></thead><tbody><tr><th scope="row">x15_y85</th><td>25 / 25</td><td>−2.43</td></tr>
+<tr><th scope="row">x50_y85</th><td>0 / 25</td><td>No data</td></tr>
+<tr><th scope="row">x85_y85</th><td>0 / 25</td><td>No data</td></tr>
+<tr><th scope="row">x15_y50</th><td>25 / 25</td><td>−5.01</td></tr>
+<tr><th scope="row">x50_y50</th><td>25 / 25</td><td>−2.73</td></tr>
+<tr><th scope="row">x85_y50</th><td>25 / 25</td><td>+2.42</td></tr>
+<tr><th scope="row">x15_y15</th><td>0 / 25</td><td>No data</td></tr>
+<tr><th scope="row">x50_y15</th><td>25 / 25</td><td>−1.51</td></tr>
+<tr><th scope="row">x85_y15</th><td>25 / 25</td><td>−3.15</td></tr></tbody></table></details></section>
+<section class="card"><h2>What this doesn’t tell us</h2><ul><li>The three blank windows contained the product’s declared NoData value throughout. <a href="https://github.com/stoicsatvik/NASA/pull/114">Nearby samples</a> confirmed local gaps. The physical cause remains undetermined.</li><li>The shared samples don’t establish a crater-wide correction. The <a href="https://github.com/stoicsatvik/NASA/pull/111">six-window test</a> did not establish a spatial gradient.</li><li>The products share alignment inputs; agreement is not independent accuracy validation. Neither shared nor missing data says a route is safe or unsafe.</li></ul><p><a href="https://github.com/stoicsatvik/NASA/pull/112">Read the NoData audit and underlying sample record</a>.</p></section>
+</div>
+</main><footer class="foot">Lycoris research prototype. This page is a fixed snapshot of a sampled audit, not a live terrain layer or mission guidance.</footer></div>
+<script type="application/json" id="audit-data">{"audit":"E550–E555","sampleCount":9,"pooledMedian":-2.3149,"patches":[{"id":"x15_y85","x":0.15,"y":0.85,"ctx":25,"shared":25,"median":-2.427},{"id":"x50_y85","x":0.5,"y":0.85,"ctx":25,"shared":0,"median":null},{"id":"x85_y85","x":0.85,"y":0.85,"ctx":25,"shared":0,"median":null},{"id":"x15_y50","x":0.15,"y":0.5,"ctx":25,"shared":25,"median":-5.014},{"id":"x50_y50","x":0.5,"y":0.5,"ctx":25,"shared":25,"median":-2.727},{"id":"x85_y50","x":0.85,"y":0.5,"ctx":25,"shared":25,"median":2.425},{"id":"x15_y15","x":0.15,"y":0.15,"ctx":25,"shared":0,"median":null},{"id":"x50_y15","x":0.5,"y":0.15,"ctx":25,"shared":25,"median":-1.515},{"id":"x85_y15","x":0.85,"y":0.15,"ctx":25,"shared":25,"median":-3.152}]}</script>
+<script>
+(() => {
+  const audit = JSON.parse(document.getElementById('audit-data').textContent);
+  const put = (id, value) => {document.getElementById(id).textContent = value;};
+  const fmt = n => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toFixed(2);
+  const buttons = [...document.querySelectorAll('#windows button')];
+  function choose(id, scroll) {
+    const p = audit.patches.find(sample => sample.id === id);
+    if (!p) return false;
+    const missing = p.shared === 0;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    put('patch-id','Window '+p.id);
+    put('detail-title',missing ? 'No shared data' : 'Comparable sample');
+    put('patch-value',missing ? 'No median' : fmt(p.median)+' m');
+    document.getElementById('patch-value').classList.toggle('missing',missing);
+    put('patch-caption',missing ? 'No usable HiRISE values in this window' : 'Median elevation difference (CTX − HiRISE)');
+    put('ctx-count',p.ctx+' / 25');
+    put('shared-count',p.shared+' / 25');
+    put('patch-note',missing ? 'CTX has valid cells here. HiRISE contains only its declared NoData value. This is not a zero difference or a hazard classification.' : 'The sign shows which product gives a higher elevation in this comparison. It does not show which product is more accurate.');
+    if (scroll && matchMedia('(max-width:765px)').matches) document.getElementById('details').scrollIntoView({block:'nearest'});
+    return true;
+  }
+  buttons.forEach(b => b.addEventListener('click',() => {
+    choose(b.dataset.id,true);
+    const link=new URL(location.href);link.hash=b.dataset.id;
+    history.replaceState(null,'',link);
+  }));
+  function restore(){if(!choose(location.hash.slice(1),false))choose('x50_y50',false);}
+  addEventListener('hashchange',restore);restore();
+})();
+</script></body></html>

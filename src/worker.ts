@@ -1,4 +1,5 @@
 import { FEATURES, featurePage } from "./features";
+import terrainAuditHtml from "./terrain-audit.html";
 
 export interface Env {
   DB: D1Database;
@@ -156,6 +157,9 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/") return featurePage();
+    if (url.pathname === "/evidence/terrain") return new Response(terrainAuditHtml, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+    });
     if (url.pathname === "/api/features") return json({ features: FEATURES });
     if (url.pathname === "/api/health") return json({ status: "ok", service: "lycoris-api" });
 
