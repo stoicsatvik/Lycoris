@@ -24,6 +24,10 @@ xₖ₊₁ = xₖ + Δtₖ f(xₖ, uₖ, eₖ; θ) + wₖ
 
 Each simulation step updates mission state (such as position, oxygen, water, battery, fatigue and cumulative dose) from elapsed time, crew choices, environment, stated parameters and uncertainty. Outputs remain bounded by the quality and completeness of their inputs.
 
+## Jezero terrain evidence
+
+The Worker exposes `/evidence/terrain`. This view distinguishes the six comparable audit windows from the three HiRISE NoData windows, with per-window statistics and links to the USGS releases and E550–E555. It does not estimate Jezero-wide coverage, validate accuracy independently, or feed the route simulator. Review the standalone page at `src/terrain-audit.html`.
+
 ## Repository structure
 
 - `datasets/` — scientific sources, provenance, processing stages and validation evidence.
