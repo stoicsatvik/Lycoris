@@ -124,10 +124,23 @@ function place(m) {
 }
 function bindDrag(m) {
   m._drag = true;
-  let start = null;
+  let start = null, pending = null, moveRaf = 0;
   m.addEventListener("pointerdown", (e) => { if (e.target.closest("button, a, .relief")) return; start = { x: e.clientX, y: e.clientY, cx: m._v.cx, cy: m._v.cy }; m.setPointerCapture(e.pointerId); m.classList.add("dragging"); });
-  m.addEventListener("pointermove", (e) => { if (!start) return; m._v.cx = start.cx - ((e.clientX - start.x) / m._v.imgW) * 100; m._v.cy = start.cy - ((e.clientY - start.y) / (m._v.imgW / ASPECT)) * 100; place(m); });
-  const end = () => { start = null; m.classList.remove("dragging"); };
+  m.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    pending = { x: e.clientX, y: e.clientY };
+    if (moveRaf) return;
+    moveRaf = requestAnimationFrame(() => {
+      if (start && pending) {
+        m._v.cx = start.cx - ((pending.x - start.x) / m._v.imgW) * 100;
+        m._v.cy = start.cy - ((pending.y - start.y) / (m._v.imgW / ASPECT)) * 100;
+        place(m);
+      }
+      pending = null;
+      moveRaf = 0;
+    });
+  });
+  const end = () => { start = null; pending = null; if (moveRaf) cancelAnimationFrame(moveRaf); moveRaf = 0; m.classList.remove("dragging"); };
   m.addEventListener("pointerup", end); m.addEventListener("pointercancel", end);
 }
 let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(fitMaps, 120); });

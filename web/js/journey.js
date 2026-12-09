@@ -173,7 +173,7 @@ export function startJourney(P, root) {
   const rover = P.plan.result.travelMode === "rover";
   const tl = P.plan.result.timeline, T = P.plan.result.hours, segs = P.segs, places = P.places;
   const $ = (id) => root.querySelector(`#${id}`);
-  const st = { t: 0, playing: true, speed: 60, crew: 0, last: 0, raf: 0, atlasKey: "", atlasMode: "route", atlasQuestion: "" };
+  const st = { t: 0, playing: true, speed: 60, crew: 0, last: 0, raf: 0, destroyed: false, atlasKey: "", atlasMode: "route", atlasQuestion: "" };
   const video = $("j-walk-video");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const syncVideo = () => {
@@ -266,11 +266,18 @@ export function startJourney(P, root) {
     if (st.t >= T) { $("j-report-site").textContent = target?.name ?? "Traverse endpoint"; $("j-report-science").textContent = science; $("j-report-route").textContent = `${f(P.plan.result.distanceKm, 1)} km · ${clockDur(T)} model duration`; $("j-report-resources").textContent = `${f(m.o2Used, 0)} L oxygen used by Crew ${st.crew + 1}; ${f(p.hMsv, 3)} mSv modelled dose.`; $("j-report-modal").hidden = false; }
   }
   function frame(now) {
-    if (!st.playing) { st.raf = 0; return; }
+    if (st.destroyed || !st.playing) { st.raf = 0; return; }
     st.t = Math.min(T, st.t + ((now - st.last) / 1000) * (st.speed / 3600));
     if (st.t >= T) { st.playing = false; $("j-play").textContent = "▶"; $("j-play-top").textContent = "Resume"; syncVideo(); }
     draw();
-    st.last = now; st.raf = requestAnimationFrame(frame);
+    st.last = now;
+    if (st.playing) st.raf = requestAnimationFrame(frame);
+  }
+  function startFrame() {
+    if (!st.raf && st.playing && !st.destroyed) {
+      st.last = performance.now();
+      st.raf = requestAnimationFrame(frame);
+    }
   }
   root.addEventListener("click", onClick);
   const scrub = $("j-scrub");
@@ -288,7 +295,7 @@ export function startJourney(P, root) {
       st.playing = !st.playing;
       syncVideo();
       root.querySelectorAll('[data-act="j-play"]').forEach((x) => { x.textContent = st.playing ? (x.id === "j-play-top" ? "Pause" : "❚❚") : (x.id === "j-play-top" ? "Resume" : "▶"); });
-      if (st.playing && !st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(frame); }
+      startFrame();
       draw();
     }
     if (b.dataset.act === "j-speed") { st.speed = +b.dataset.v; root.querySelectorAll('[data-act="j-speed"]').forEach((x) => x.setAttribute("aria-pressed", x === b)); }
@@ -298,10 +305,11 @@ export function startJourney(P, root) {
   document.addEventListener("keydown", key);
   $("j-play").textContent = "❚❚"; $("j-play-top").textContent = "Pause";
   draw();
-  st.last = performance.now(); st.raf = requestAnimationFrame(frame);
+  startFrame();
   syncVideo();
   return () => {
     video.pause();
     reducedMotion.removeEventListener("change", syncVideo);
+    st.destroyed = true;
     cancelAnimationFrame(st.raf); root.removeEventListener("click", onClick); document.removeEventListener("keydown", key); };
 }
