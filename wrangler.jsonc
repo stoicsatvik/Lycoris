@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "lycoris-catalog",
-      "database_id": "c81e630b-10f5-4724-ac1f-6d23a69983cb",
+      "database_id": "871f1f4b-55c3-4e13-b87c-92bc1d88aa4a",
       "migrations_dir": "migrations"
     }
   ]
