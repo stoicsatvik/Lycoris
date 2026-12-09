@@ -129,7 +129,7 @@ function markers(P) {
 export function startJourney(P, root) {
   const tl = P.plan.result.timeline, T = P.plan.result.hours, segs = P.segs, places = P.places;
   const $ = (id) => root.querySelector(`#${id}`);
-  const st = { t: 0, playing: false, speed: 60, crew: 0, last: 0, raf: 0 };
+  const st = { t: 0, playing: false, speed: 60, crew: 0, last: 0, raf: 0, destroyed: false };
   const video = $("j-walk-video");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const syncVideo = () => {
@@ -182,12 +182,19 @@ export function startJourney(P, root) {
     $("j-bar").style.width = `${frac * 100}%`; $("j-knob").style.left = `${frac * 100}%`; $("j-scrub").value = Math.round(frac * 1000);
   }
   function frame(now) {
-    if (st.playing) {
-      st.t = Math.min(T, st.t + ((now - st.last) / 1000) * (st.speed / 3600));
-      if (st.t >= T) { st.playing = false; $("j-play").textContent = "▶"; syncVideo(); }
-      draw();
+    st.raf = 0;
+    if (!st.playing || st.destroyed) return;
+    st.t = Math.min(T, st.t + ((now - st.last) / 1000) * (st.speed / 3600));
+    if (st.t >= T) { st.playing = false; $("j-play").textContent = "▶"; syncVideo(); }
+    draw();
+    st.last = now;
+    if (st.playing) st.raf = requestAnimationFrame(frame);
+  }
+  function startFrame() {
+    if (!st.raf && st.playing && !st.destroyed) {
+      st.last = performance.now();
+      st.raf = requestAnimationFrame(frame);
     }
-    st.last = now; st.raf = requestAnimationFrame(frame);
   }
   root.addEventListener("click", onClick);
   const scrub = $("j-scrub");
@@ -199,6 +206,7 @@ export function startJourney(P, root) {
       st.playing = !st.playing;
       b.textContent = st.playing ? "❚❚" : "▶";
       syncVideo();
+      startFrame();
     }
     if (b.dataset.act === "j-speed") { st.speed = +b.dataset.v; root.querySelectorAll('[data-act="j-speed"]').forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     if (b.dataset.act === "j-crew") { st.crew = +b.dataset.i; root.querySelectorAll('[data-act="j-crew"]').forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }
@@ -206,8 +214,8 @@ export function startJourney(P, root) {
   const key = (e) => { if (e.target.closest("input, select, textarea")) return; if (e.code === "Space") { e.preventDefault(); $("j-play").click(); } };
   document.addEventListener("keydown", key);
   draw();
-  st.last = performance.now(); st.raf = requestAnimationFrame(frame);
   return () => {
+    st.destroyed = true;
     video.pause();
     reducedMotion.removeEventListener("change", syncVideo);
     cancelAnimationFrame(st.raf);
